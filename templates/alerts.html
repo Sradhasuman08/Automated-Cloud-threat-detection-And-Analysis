@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Detected Threat Alerts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="glass">
+        <h2>Detected Threat Alerts</h2>
+        <p class="subtitle">
+            Generated from AWS CloudTrail logs using rule-based analysis
+        </p>
+    </div>
+
+    <!-- SEVERITY CARDS -->
+    <div class="stats">
+        <div class="stat total">
+            <span>Total</span>
+            <h3>{{ total }}</h3>
+        </div>
+        <div class="stat high">
+            <span>High</span>
+            <h3>{{ high }}</h3>
+        </div>
+        <div class="stat medium">
+            <span>Medium</span>
+            <h3>{{ medium }}</h3>
+        </div>
+        <div class="stat low">
+            <span>Low</span>
+            <h3>{{ low }}</h3>
+        </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="filter-bar">
+        <input type="text" id="search"
+               placeholder="Search by IP, event, severity, keyword…"
+               onkeyup="filterTable()">
+    </div>
+
+    <!-- ALERT TABLE -->
+    <div class="glass table-wrap">
+        <table id="alertsTable">
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Source IP</th>
+                    <th>Event Source</th>
+                    <th>Severity</th>
+                    <th>Detected</th>
+                </tr>
+            </thead>
+            <tbody>
+
+            {% for a in alerts %}
+            <tr class="clickable" onclick="toggleDetails('{{ loop.index }}')">
+                <td>{{ a.event }}</td>
+                <td>{{ a.source_ip }}</td>
+                <td>{{ a.event_source }}</td>
+                <td>
+                    <span class="sev {{ a.severity|lower }}">
+                        {{ a.severity }}
+                    </span>
+                </td>
+                <td class="time">{{ a.time_ago }}</td>
+            </tr>
+
+            <tr id="details-{{ loop.index }}" class="details-row">
+                <td colspan="5">
+                    <div class="details-box">
+                        <p><strong>Why flagged:</strong> {{ a.reason }}</p>
+
+                        <p><strong>Keywords:</strong>
+                            {% for k in a.detected_keywords %}
+                                <span class="pill">{{ k }}</span>
+                            {% endfor %}
+                        </p>
+
+                        <p><strong>Risk Insight:</strong>
+                            {% if a.severity == "High" %}
+                                Immediate investigation recommended.
+                            {% elif a.severity == "Medium" %}
+                                Monitor for repeated or suspicious behavior.
+                            {% else %}
+                                Low impact, observation recommended.
+                            {% endif %}
+                        </p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ANALYST RECOMMENDATION -->
+    <div class="glass analyst-box">
+        <h4>Analyst Recommendation</h4>
+        {% if high > 0 %}
+            <p>🚨 Investigate high-severity alerts immediately.</p>
+        {% elif medium > 0 %}
+            <p>⚠ Monitor medium-severity alerts for repeated patterns.</p>
+        {% else %}
+            <p>✅ No critical threats detected. Continue routine monitoring.</p>
+        {% endif %}
+    </div>
+
+    <a href="/" class="back">← Back to Dashboard</a>
+
+</div>
+
+<script>
+function toggleDetails(id) {
+    const row = document.getElementById("details-" + id);
+    row.style.display = row.style.display === "table-row" ? "none" : "table-row";
+}
+
+function filterTable() {
+    const q = document.getElementById("search").value.toLowerCase();
+    const rows = document.querySelectorAll("#alertsTable tbody tr");
+
+    rows.forEach(r => {
+        r.style.display = r.innerText.toLowerCase().includes(q)
+            ? ""
+            : "none";
+    });
+}
+</script>
+
+</body>
+</html>

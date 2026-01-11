@@ -1,0 +1,8 @@
+{
+  "id": "cbbe2a1-90ee",
+  "event": "ConsoleLogin",
+  "source_ip": "1.2.3.4",
+  "event_source": "signin.amazonaws.com",
+  "detected_keywords": ["failed", "unauthorized"],
+  "timestamp": "2026-01-10 00:01"
+}
